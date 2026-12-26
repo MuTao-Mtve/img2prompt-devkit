@@ -1,0 +1,22 @@
+{
+  "protocol": 1,
+  "id": "qwen35",
+  "name": "Qwen3.5-2B 外挂适配器",
+  "version": "0.1.0",
+  "description": "自包含的 Qwen3.5-2B 外挂模型适配器，提供本机视觉模型推理。",
+  "entry": "adapter.py",
+  "capabilities": {
+    "thinking": [],
+    "temperature": true,
+    "temperature_max": 2,
+    "max_tokens": true,
+    "max_tokens_max": 4096
+  },
+  "legacy": {
+    "base_urls": ["workspace://qwen3.5-2b"],
+    "model": "Qwen3.5-2B",
+    "drop_options": ["thinking"],
+    "max_tokens_max": 4096,
+    "max_tokens_reset": 1200
+  }
+}

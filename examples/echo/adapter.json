@@ -1,0 +1,8 @@
+{
+  "protocol": 1,
+  "id": "echo",
+  "name": "回声示例适配器",
+  "version": "0.1.0",
+  "description": "不加载任何模型，只回显 user_text 的最小外挂协议示例。",
+  "entry": "adapter.py"
+}

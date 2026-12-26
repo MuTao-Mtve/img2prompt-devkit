@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://img2prompt.local/schemas/adapter-protocol-1.schema.json",
+  "title": "img2prompt 外挂模型适配器 manifest（protocol 1）",
+  "description": "适配器目录下 adapter.json 的字段结构。核心会做白名单/类型清洗；未知字段通常被忽略。protocol 必须为整数 1。",
+  "type": "object",
+  "required": ["protocol", "id"],
+  "additionalProperties": true,
+  "properties": {
+    "protocol": {
+      "const": 1,
+      "description": "协议版本，必须是整数 1（不是字符串或浮点）。"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,31}$",
+      "description": "适配器唯一 id（小写字母开头，2–32 位，仅小写字母/数字/_/-）；建议与目录名一致。对应地址 adapter://<id>。"
+    },
+    "name": {
+      "type": "string",
+      "description": "界面显示名；缺省回退为 id。建议不超过 60 字符。"
+    },
+    "version": {
+      "type": "string",
+      "description": "版本字符串，例如 0.1.0。"
+    },
+    "description": {
+      "type": "string",
+      "description": "适配器说明；模型条目没有 description 时会用它兜底。"
+    },
+    "entry": {
+      "type": "string",
+      "default": "adapter.py",
+      "description": "入口文件；必须是适配器目录内的相对路径，不能是绝对路径或指向目录外/符号链接。缺省 adapter.py。"
+    },
+    "accepts": {
+      "type": "string",
+      "default": "",
+      "description": "当前仅识别 'directory'：表示支持通过设置页「选择模型目录…」登记模型；同时必须实现 register_model(path)，扫描结果的 can_register 才为 true。"
+    },
+    "capabilities": {
+      "type": "object",
+      "description": "生成参数能力；未声明的字段 merge 以下缺省值。当前按 adapter 共享。",
+      "additionalProperties": true,
+      "properties": {
+        "thinking": {
+          "type": "array",
+          "items": {"type": "string", "maxLength": 32},
+          "maxItems": 16,
+          "default": [],
+          "description": "思考档位列表；当前核心尚未向适配器透传，建议暂用 []。"
+        },
+        "temperature": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否支持温度。注意：temperature:false 尚未用于省略请求中的温度，请暂按支持调温声明。"
+        },
+        "temperature_max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 2,
+          "description": "温度上限；非法/过大回退缺省 2（核心上限 100）。"
+        },
+        "max_tokens": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否支持最大输出 Token 设置。"
+        },
+        "max_tokens_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32768,
+          "default": 32768,
+          "description": "单个请求允许的最大输出 Token 上限（核心上限 32768）；qwen35 声明 4096。"
+        }
+      }
+    },
+    "legacy": {
+      "type": "object",
+      "description": "可选：声明旧 local 地址 → 本适配器的通用迁移规则（旧配置迁移由核心读取并执行；不需要 import 适配器）。没有有效 base_urls 时规则被忽略。",
+      "additionalProperties": true,
+      "required": ["base_urls"],
+      "properties": {
+        "base_urls": {
+          "type": "array",
+          "items": {"type": "string", "maxLength": 512},
+          "minItems": 1,
+          "maxItems": 16,
+          "description": "旧 local base_url 列表（去空白/尾斜杠、去重、最多 16 项）；例如 workspace://qwen3.5-2b。"
+        },
+        "model": {
+          "type": "string",
+          "description": "可选：旧模型名。local base 命中规则时保留旧 model；为空则用此值补。profile 迁移仅在 rule.model 为空或与旧 model 匹配时清理参数。"
+        },
+        "drop_options": {
+          "type": "array",
+          "items": {"enum": ["thinking", "temperature", "max_tokens"]},
+          "uniqueItems": true,
+          "default": [],
+          "description": "迁移时从旧 profile 删除的生成参数，仅支持 thinking/temperature/max_tokens。"
+        },
+        "max_tokens_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32768,
+          "description": "若旧 profile 的 max_tokens 大于此值，则重置为 max_tokens_reset。"
+        },
+        "max_tokens_reset": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32768,
+          "description": "超限时重置到的 max_tokens 值（qwen35 为 1200）。"
+        }
+      }
+    }
+  }
+}

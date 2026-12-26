@@ -1,0 +1,9 @@
+{
+  "protocol": 1,
+  "id": "hf_vision",
+  "name": "Hugging Face 视觉模型适配器",
+  "version": "0.1.0",
+  "description": "登记本地 Hugging Face 视觉语言模型目录，使用 AutoProcessor + AutoModelForImageTextToText 离线加载并完成图片对话。",
+  "entry": "adapter.py",
+  "accepts": "directory"
+}

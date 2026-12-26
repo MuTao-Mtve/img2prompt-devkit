@@ -1,0 +1,22 @@
+# Python / Node 依赖与缓存
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+node_modules/
+
+# 模型权重（开发包不含权重）
+*.safetensors
+*.bin
+*.gguf
+models/
+Qwen3.5-2B/
+
+# 本地配置、日志与系统文件
+config.json
+img2prompt.log
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
